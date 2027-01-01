@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Halaqah Digital (AS & AT)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <!-- Skrin Pilih / Log Masuk Guru (Dashboard disembunyikan sebelum guru masuk) -->
+    <div id="skrinMasukGuru" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-emerald-700/20 overflow-hidden">
+            <div class="bg-emerald-800 px-6 py-7 text-center text-white">
+                <div class="w-20 h-20 mx-auto rounded-2xl bg-white p-1.5 shadow-md flex items-center justify-center mb-3 overflow-hidden">
+                    <img src="https://iili.io/b3E4HFSb.png" alt="Logo Sistem Halaqah" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/80x80/065f46/ffffff?text=Logo';">
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Sistem Halaqah Digital</h1>
+                <p class="text-xs sm:text-sm text-emerald-100 mt-1">Akademik Syariah (AS) & Akademik Tahfiz (AT)</p>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div class="text-center">
+                    <h2 class="text-sm font-bold text-slate-800">Pilih Guru Halaqah</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Sila pilih nama anda untuk membuka dashboard halaqah.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <label for="pilihGuruMasuk" class="block text-xs font-bold text-slate-700">Senarai Guru</label>
+                    <input type="text" id="pilihGuruMasuk" list="senaraiGuruDatalist" placeholder="Taip atau pilih nama guru..." autocomplete="off" class="w-full min-h-[48px] rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    <datalist id="senaraiGuruDatalist"></datalist>
+                </div>
+
+                <button type="button" id="btnMasukDashboard" onclick="masukDashboardGuru()" class="w-full min-h-[48px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition active:scale-[0.99]">
+                    Masuk Dashboard Halaqah
+                </button>
+
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink mx-3 text-[11px] font-semibold text-slate-400 uppercase">Atau Guru Baharu</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <button type="button" onclick="bukaModalGuru()" class="w-full min-h-[46px] rounded-xl border-2 border-emerald-600/30 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-sm transition">
+                    + Daftar Nama Guru Baharu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bekas Dashboard Utama (Disembunyikan sehingga guru log masuk) -->
+    <div id="dashboardUtama" class="hidden">
+
+    <!-- Header Utama -->
+    <header class="bg-emerald-800 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-white p-1 shadow-sm flex items-center justify-center overflow-hidden">
+                    <img src="https://iili.io/b3E4HFSb.png" alt="Logo Sistem Halaqah" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/48x48/065f46/ffffff?text=Logo';">
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">Sistem Halaqah Digital (AS & AT)</h1>
+                    <p class="text-xs sm:text-sm text-emerald-100">Pengurusan Rekod Tasmik & Tilawah Sekolah</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Status Sambungan Google Sheets -->
+                <div id="statusCloudBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-900/70 border border-emerald-700/60 text-xs font-semibold text-emerald-100">
+                    <span id="statusCloudDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="statusCloudText">Sedia</span>
+                </div>
+                <div class="flex items-center gap-2 bg-emerald-900/60 px-3 py-2 rounded-xl border border-emerald-700/50">
+                    <label for="pilihGuru" class="text-xs font-semibold text-emerald-100 whitespace-nowrap">Guru:</label>
+                    <select id="pilihGuru" onchange="tukarGuru()" class="min-h-[38px] bg-white text-slate-800 text-sm font-bold rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        <option value="">-- Pilih Guru --</option>
+                    </select>
+                    <button type="button" onclick="keluarKeSkrinMasuk()" class="shrink-0 min-h-[38px] px-3 rounded-lg bg-rose-500/90 hover:bg-rose-500 text-white text-xs font-bold transition shadow-sm" title="Kembali ke Skrin Pilih Guru">
+                        Keluar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notifikasi Toast (Kejayaan / Ralat / Status Penyimpanan) -->
+    <div id="toastNotif" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl px-4 py-3 shadow-xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all">
+        <span id="toastIcon">✅</span>
+        <span id="toastMsg">Status penyimpanan</span>
+    </div>
+
+    <!-- Kandungan Utama -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Kad Statistik Ringkas -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Jumlah Rekod</p>
+                <p id="statTotal" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <p class="text-xs font-semibold text-emerald-600 uppercase">Lulus</p>
+                <p id="statLulus" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <p class="text-xs font-semibold text-rose-600 uppercase">I'adah (Ulang)</p>
+                <p id="statIadah" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <p class="text-xs font-semibold text-sky-600 uppercase">Pecahan Aliran</p>
+                <p id="statAliran" class="text-xl font-extrabold text-slate-800 mt-1">(AS | AT)</p>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Menu Sisi Kiri -->
+            <aside class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 lg:sticky lg:top-24">
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2 mb-2.5">Menu Halaqah</p>
+                <nav class="flex flex-row lg:flex-col gap-2 overflow-x-auto pb-1 lg:pb-0">
+                    <button type="button" id="menuBtnHarian" onclick="tukarTabDashboard('harian')" class="shrink-0 w-auto lg:w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs sm:text-sm text-left flex items-center gap-2.5 transition shadow-sm">
+                        <span>📋</span>
+                        <span>Rekod Harian</span>
+                    </button>
+                    <button type="button" id="menuBtnTasmik" onclick="tukarTabDashboard('tasmik')" class="shrink-0 w-auto lg:w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm text-left flex items-center gap-2.5 transition">
+                        <span>📝</span>
+                        <span>Rekod Tasmik Pelajar</span>
+                    </button>
+                    <button type="button" id="menuBtnProfil" onclick="tukarTabDashboard('profil')" class="shrink-0 w-auto lg:w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm text-left flex items-center gap-2.5 transition">
+                        <span>👤</span>
+                        <span>Profil Pelajar</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Kawasan Kandungan Utama (Sebelah Kanan) -->
+            <div class="lg:col-span-9 space-y-6">
+
+                <!-- Tab 1: Jadual Rekod Harian Halaqah (Paparan Utama / Lalai) -->
+                <section id="panelRekodHarian" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800">Jadual Rekod Harian Halaqah</h2>
+                            <p class="text-xs text-slate-500">Memaparkan <strong>10 rekod terkini</strong> (disegerakkan dengan Google Sheets).</p>
+                        </div>
+                        <button type="button" onclick="muatDataDariCloud()" class="shrink-0 min-h-[38px] px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition">
+                            ↻ Segerak Data
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100/80 text-[11px] font-bold text-slate-600 uppercase border-b border-slate-200">
+                                    <th class="px-4 py-3">Pelajar & Tarikh</th>
+                                    <th class="px-4 py-3">Bacaan & Butiran</th>
+                                    <th class="px-4 py-3 text-center">Gred</th>
+                                    <th class="px-4 py-3 text-center">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="senaraiRekod" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="emptyState" class="hidden text-center py-10 px-4 text-slate-400 text-sm">
+                        Belum ada rekod tasmik untuk guru ini. Sila pilih menu <strong>Rekod Tasmik Pelajar</strong> di sebelah kiri untuk memasukkan rekod pertama.
+                    </div>
+                </section>
+
+                <!-- Tab 2: Borang Rekod Tasmik Pelajar -->
+                <section id="panelRekodTasmik" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-emerald-700 px-5 py-4">
+                    <h2 class="text-base font-bold text-white">Rekod Tasmik Pelajar</h2>
+                    <p class="text-xs text-emerald-100">Halaqah Guru: <span id="labelGuruAktif" class="font-bold underline">Abu</span></p>
+                </div>
+
+                <form id="formTasmik" class="p-4 sm:p-5 space-y-4">
+                    <!-- Tarikh & Hari Automatik -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="tarikhTasmik" class="block text-xs font-bold text-slate-700 mb-1">Tarikh (Hari/Bulan/Tahun)</label>
+                            <div class="relative">
+                                <input type="date" id="tarikhTasmik" required onchange="kemasKiniHari()" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm text-transparent bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none relative z-10 cursor-pointer" style="color: transparent; caret-color: transparent;">
+                                <div id="paparTarikhOverlay" class="pointer-events-none absolute inset-0 flex items-center justify-between px-3 text-sm font-bold text-slate-800 z-20">
+                                    <span id="paparTarikhMY">-</span>
+                                    <span class="text-slate-400 text-xs">📅</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] font-semibold text-emerald-700 mt-1">Format rasmi: Hari/Bulan/Tahun</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hari (Auto)</label>
+                            <div id="paparHari" class="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm font-bold text-emerald-800 flex items-center">
+                                -
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Minggu (Pilihan / Tulis Sendiri oleh Guru) -->
+                    <div>
+                        <label for="mingguTasmik" class="block text-xs font-bold text-slate-700 mb-1">Minggu (cth: Minggu 1)</label>
+                        <input type="text" id="mingguTasmik" placeholder="cth: Minggu 1" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+
+                    <!-- Aliran pelajar ditetapkan secara automatik dari Profil Pelajar -->
+                    <input type="hidden" id="aliranAktif" value="AT">
+
+                    <!-- Dropdown Nama Pelajar (Diambil dari data Profil Pelajar) -->
+                    <div>
+                        <label for="namaPelajar" class="block text-xs font-bold text-slate-700 mb-1">Nama Pelajar</label>
+                        <select id="namaPelajar" required onchange="autoSetAliranPelajar()" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <option value="">-- Pilih Pelajar --</option>
+                        </select>
+                        <p id="infoAliranTasmik" class="text-[11px] font-semibold text-emerald-700 mt-1">Aliran pelajar akan ditetapkan secara automatik mengikut profil.</p>
+                    </div>
+
+                    <!-- Pilihan Bacaan: Hafazan / Tilawah -->
+                    <div>
+                        <label for="jenisBacaan" class="block text-xs font-bold text-slate-700 mb-1">Pilihan Bacaan</label>
+                        <select id="jenisBacaan" onchange="kemasKiniMedanBacaan()" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <option value="Hafazan">Hafazan</option>
+                            <option value="Tilawah">Tilawah</option>
+                        </select>
+                    </div>
+
+                    <!-- Medan Dinamik: Akademik Tahfiz (Hafazan) -->
+                    <div id="medanAT" class="space-y-3 p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
+                        <p class="text-[11px] font-bold text-emerald-800 uppercase">Maklumat Hafazan Tahfiz (AT)</p>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label for="juzukAT" class="block text-[11px] font-semibold text-slate-600 mb-1">Juzuk</label>
+                                <input type="number" id="juzukAT" min="1" max="30" placeholder="1-30" class="w-full min-h-[42px] rounded-lg border border-slate-300 px-2.5 text-sm bg-white">
+                            </div>
+                            <div>
+                                <label for="msMulaAT" class="block text-[11px] font-semibold text-slate-600 mb-1">MS Mula</label>
+                                <input type="number" id="msMulaAT" min="1" max="604" placeholder="cth: 85" class="w-full min-h-[42px] rounded-lg border border-slate-300 px-2.5 text-sm bg-white">
+                            </div>
+                            <div>
+                                <label for="msAkhirAT" class="block text-[11px] font-semibold text-slate-600 mb-1">MS Akhir</label>
+                                <input type="number" id="msAkhirAT" min="1" max="604" placeholder="cth: 86" class="w-full min-h-[42px] rounded-lg border border-slate-300 px-2.5 text-sm bg-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="sabqiAT" class="block text-[11px] font-semibold text-slate-600 mb-1">Sabqi (Ulangan Baru)</label>
+                                <input type="text" id="sabqiAT" placeholder="cth: MS 80-84 (Lancar)" class="w-full min-h-[42px] rounded-lg border border-slate-300 px-2.5 text-sm bg-white">
+                            </div>
+                            <div>
+                                <label for="manzilAT" class="block text-[11px] font-semibold text-slate-600 mb-1">Manzil (Ulangan Lama)</label>
+                                <input type="text" id="manzilAT" placeholder="cth: Juz 4 (1 teguran)" class="w-full min-h-[42px] rounded-lg border border-slate-300 px-2.5 text-sm bg-white">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Medan Dinamik: Akademik Syariah (Hafazan) -->
+                    <div id="medanAS" class="hidden space-y-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                        <p class="text-[11px] font-bold text-amber-800 uppercase">Maklumat Hafazan Syariah (AS)</p>
+                        <div>
+                            <label for="surahAS" class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Surah Pilihan</label>
+                            <input type="text" id="surahAS" placeholder="cth: Surah Al-Mulk" class="w-full min-h-[42px] rounded-lg border border-slate-300 px-2.5 text-sm bg-white">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="ayatMulaAS" class="block text-[11px] font-semibold text-slate-600 mb-1">Ayat Mula</label>
+                                <input type="number" id="ayatMulaAS" min="1" placeholder="cth: 1" class="w-full min-h-[42px] rounded-lg border border-slate-300 px-2.5 text-sm bg-white">
+                            </div>
+                            <div>
+                                <label for="ayatAkhirAS" class="block text-[11px] font-semibold text-slate-600 mb-1">Ayat Akhir</label>
+                                <input type="number" id="ayatAkhirAS" min="1" placeholder="cth: 15" class="w-full min-h-[42px] rounded-lg border border-slate-300 px-2.5 text-sm bg-white">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Medan Dinamik: Tilawah -->
+                    <div id="medanTilawah" class="hidden space-y-3 p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80">
+                        <p class="text-[11px] font-bold text-sky-800 uppercase">Maklumat Tilawah Al-Quran</p>
+                        <div>
+                            <label for="surahTilawah" class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Surah</label>
+                            <input type="text" id="surahTilawah" placeholder="cth: Surah Al-Baqarah" class="w-full min-h-[42px] rounded-lg border border-slate-300 px-2.5 text-sm bg-white">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label for="msMulaTilawah" class="block text-[11px] font-semibold text-slate-600 mb-1">MS Mula</label>
+                                <input type="number" id="msMulaTilawah" min="1" max="604" placeholder="MS" class="w-full min-h-[42px] rounded-lg border border-slate-300 px-2.5 text-sm bg-white">
+                            </div>
+                            <div>
+                                <label for="msAkhirTilawah" class="block text-[11px] font-semibold text-slate-600 mb-1">MS Akhir</label>
+                                <input type="number" id="msAkhirTilawah" min="1" max="604" placeholder="MS" class="w-full min-h-[42px] rounded-lg border border-slate-300 px-2.5 text-sm bg-white">
+                            </div>
+                            <div>
+                                <label for="ayatTilawah" class="block text-[11px] font-semibold text-slate-600 mb-1">Ayat</label>
+                                <input type="text" id="ayatTilawah" placeholder="cth: 1-20" class="w-full min-h-[42px] rounded-lg border border-slate-300 px-2.5 text-sm bg-white">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bilangan Teguran & Catatan -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="bilTeguran" class="block text-xs font-bold text-slate-700 mb-1">Bil. Teguran</label>
+                            <input type="number" id="bilTeguran" min="0" value="0" required oninput="pratontonGred()" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Pratonton Gred (Auto)</label>
+                            <div id="pratontonGredBox" class="w-full min-h-[44px] rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs sm:text-sm font-bold text-emerald-700 flex items-center">
+                                Mumtaz (Lulus)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="catatanGuru" class="block text-xs font-bold text-slate-700 mb-1">Catatan Tajwid / Fasohah</label>
+                        <textarea id="catatanGuru" rows="2" placeholder="cth: Bacaan lancar, perbaiki dengung idgham..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <!-- ID Tersembunyi untuk Mod Edit (Update) -->
+                    <input type="hidden" id="editRekodId" value="">
+
+                    <!-- Butang Simpan / Kemas Kini -->
+                    <div class="flex gap-2">
+                        <button type="submit" id="btnSubmitTasmik" class="w-full min-h-[48px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition active:scale-[0.99]">
+                            Simpan Rekod & Jana Laporan
+                        </button>
+                        <button type="button" id="btnBatalEdit" onclick="batalEdit()" class="hidden shrink-0 min-h-[48px] px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">
+                            Batal
+                        </button>
+                    </div>
+                </form>
+                </section>
+
+                <!-- Tab 3: Board Profil Pelajar -->
+                <section id="boardProfilPelajar" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-sky-700 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div>
+                            <h2 id="profilNamaPelajar" class="text-base font-bold text-white">Board Profil Pelajar</h2>
+                            <p id="profilInfoPelajar" class="text-xs text-sky-100">Halaqah Guru: - • Tiada pelajar dipilih</p>
+                        </div>
+                        <div class="w-full sm:w-auto flex items-center gap-2">
+                            <select id="pilihProfilPelajar" onchange="bukaProfilPelajar(this.value, false)" class="w-full sm:w-56 min-h-[40px] rounded-xl bg-white text-slate-800 text-xs sm:text-sm font-bold px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-300">
+                                <option value="">-- Pilih Pelajar --</option>
+                            </select>
+                            <button type="button" onclick="bukaModalPelajar()" class="shrink-0 min-h-[40px] px-3.5 rounded-xl bg-white hover:bg-sky-50 text-sky-800 text-xs sm:text-sm font-bold transition shadow-sm">
+                                + Tambah
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 space-y-4">
+                        <!-- Penapis Carian Minggu / Tarikh -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="profilCariMinggu" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Cari Mengikut Minggu</label>
+                                <input type="text" id="profilCariMinggu" list="senaraiMingguDatalist" placeholder="cth: Minggu 1 atau pilih minggu..." oninput="renderTapisanProfil()" autocomplete="off" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                <datalist id="senaraiMingguDatalist"></datalist>
+                            </div>
+                            <div>
+                                <label for="profilCariTarikh" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Cari Tarikh Spesifik</label>
+                                <div class="flex items-center gap-2">
+                                    <div class="relative w-full">
+                                        <input type="date" id="profilCariTarikh" onchange="renderTapisanProfil()" class="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none relative z-10 cursor-pointer" style="color: transparent; caret-color: transparent;">
+                                        <div class="pointer-events-none absolute inset-0 flex items-center justify-between px-3 text-xs sm:text-sm font-bold text-slate-800 z-20">
+                                            <span id="paparProfilTarikhMY">Semua Tarikh (DD/MM/YYYY)</span>
+                                            <span class="text-slate-400 text-xs">📅</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="resetTapisanProfil()" class="shrink-0 min-h-[42px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                                        Reset
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Statistik Pelajar -->
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+                                <p class="text-[11px] font-semibold text-slate-500 uppercase">Jumlah</p>
+                                <p id="profilStatTotal" class="text-xl font-extrabold text-slate-800">0</p>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
+                                <p class="text-[11px] font-semibold text-emerald-700 uppercase">Lulus</p>
+                                <p id="profilStatLulus" class="text-xl font-extrabold text-emerald-700">0</p>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-center">
+                                <p class="text-[11px] font-semibold text-rose-700 uppercase">I'adah</p>
+                                <p id="profilStatIadah" class="text-xl font-extrabold text-rose-700">0</p>
+                            </div>
+                        </div>
+
+                        <!-- Paparan Maklumat Pelajar (Nama, Kelas & Aliran) -->
+                        <div id="profilKadMaklumat" class="hidden rounded-xl border border-sky-200 bg-sky-50/70 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div>
+                                <p class="text-[11px] font-bold text-sky-700 uppercase tracking-wide">Maklumat Pelajar</p>
+                                <p id="profilPaparNama" class="text-sm sm:text-base font-extrabold text-slate-800">-</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="profilPaparKelas" class="px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700">Kelas: -</span>
+                                <span id="profilPaparAliran" class="px-3 py-1 rounded-full bg-sky-700 text-white text-xs font-bold">Aliran: -</span>
+                            </div>
+                        </div>
+
+                        <!-- Senarai Rekod Mengikut Minggu -->
+                        <div id="profilSenaraiMinggu" class="space-y-3">
+                            <div class="text-center py-6 text-slate-400 text-sm border border-dashed border-slate-200 rounded-xl">
+                                Sila pilih nama pelajar di atas atau klik nama pelajar dalam jadual untuk melihat rekod mengikut minggu.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+    </div> <!-- Tamat dashboardUtama -->
+
+    <!-- Modal Tambah Nama Pelajar -->
+    <div id="modalPelajar" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="bg-sky-700 px-5 py-4 flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Tambah Nama Pelajar</h3>
+                <button type="button" onclick="tutupModalPelajar()" class="text-sky-100 hover:text-white text-xl font-bold leading-none">&times;</button>
+            </div>
+            <form onsubmit="simpanPelajarBaru(event)" class="p-5 space-y-4">
+                <div>
+                    <label for="inputPelajarBaru" class="block text-xs font-bold text-slate-700 mb-1">Nama Penuh Pelajar</label>
+                    <input type="text" id="inputPelajarBaru" required placeholder="cth: Ahmad bin Abdullah" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label for="inputKelasPelajarBaru" class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+                    <input type="text" id="inputKelasPelajarBaru" required placeholder="cth: 1 Ibnu Sina" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label for="inputAliranPelajarBaru" class="block text-xs font-bold text-slate-700 mb-1">Pilih Aliran</label>
+                    <select id="inputAliranPelajarBaru" required class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <option value="AT">Akademik Tahfiz (AT)</option>
+                        <option value="AS">Akademik Syariah (AS)</option>
+                    </select>
+                </div>
+                <p class="text-xs text-slate-500">Pelajar akan dimasukkan ke dalam halaqah guru: <strong id="modalGuruLabel">Abu</strong>.</p>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="tutupModalPelajar()" class="min-h-[42px] px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+                    <button type="submit" class="min-h-[42px] px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">Simpan Pelajar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Nama Guru -->
+    <div id="modalGuru" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="bg-emerald-700 px-5 py-4 flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Tambah Nama Guru</h3>
+                <button type="button" onclick="tutupModalGuru()" class="text-emerald-100 hover:text-white text-xl font-bold leading-none">&times;</button>
+            </div>
+            <form onsubmit="simpanGuruBaru(event)" class="p-5 space-y-4">
+                <div>
+                    <label for="inputGuruBaru" class="block text-xs font-bold text-slate-700 mb-1">Nama Guru / Ustaz / Ustazah</label>
+                    <input type="text" id="inputGuruBaru" required placeholder="cth: Ustaz Hasan / Ustazah Fatimah" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <p class="text-xs text-slate-500">Halaqah berasingan akan dicipta secara automatik untuk guru ini. Guru tersebut boleh terus menambah nama murid sendiri.</p>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="tutupModalGuru()" class="min-h-[42px] px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+                    <button type="submit" class="min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Simpan & Buka Halaqah</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const SHEET_ID = '1BiwwazZXBIEcK1bYIEZ0PHsosCJ2X39GUfzsnIXWogg';
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw0sIxISBmoKEeKJdrtEwkoP9Vx_hYw7vHr7dYzA7s1KEUApkU7oqnGSk6WPnIbzNux/exec';
+
+        const STORAGE_GURU_LIST_KEY = 'halaqah_senarai_guru_v3';
+        const STORAGE_REKOD_KEY = 'halaqah_rekod_v3_';
+        const STORAGE_PELAJAR_KEY = 'halaqah_pelajar_v3_';
+
+        let senaraiGuru = [];
+        let guruAktif = '';
+        let rekodList = [];
+        let senaraiPelajar = [];
+        let profilPelajarAktif = '';
+
+        // Notifikasi Toast & Status Cloud
+        let toastTimer = null;
+        function paparNotif(mesej, jenis = 'success') {
+            const toast = document.getElementById('toastNotif');
+            const msg = document.getElementById('toastMsg');
+            const icon = document.getElementById('toastIcon');
+            if (!toast || !msg || !icon) return;
+
+            msg.textContent = mesej;
+            if (jenis === 'success') {
+                icon.textContent = '✅';
+                toast.className = 'fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl px-4 py-3 shadow-xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-emerald-50 border-emerald-200 text-emerald-800';
+            } else if (jenis === 'error') {
+                icon.textContent = '⚠️';
+                toast.className = 'fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl px-4 py-3 shadow-xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-rose-50 border-rose-200 text-rose-800';
+            } else {
+                icon.textContent = '⏳';
+                toast.className = 'fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl px-4 py-3 shadow-xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-sky-50 border-sky-200 text-sky-800';
+            }
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 4000);
+        }
+
+        function setStatusCloud(teks, warna = 'emerald') {
+            const badgeText = document.getElementById('statusCloudText');
+            const dot = document.getElementById('statusCloudDot');
+            if (!badgeText || !dot) return;
+            badgeText.textContent = teks;
+            if (warna === 'amber') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+            } else if (warna === 'rose') {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            }
+        }
+
+        // Fungsi Panggilan API Google Apps Script (CRUD)
+        async function panggilAppsScript(payload) {
+            const res = await fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ ...payload, sheetId: SHEET_ID })
+            });
+            const text = await res.text();
+            if (!res.ok) throw new Error(`HTTP ${res.status}: ${text}`);
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                throw new Error('Respons Apps Script bukan JSON. Pastikan Execute as: Me dan Who has access: Anyone.');
+            }
+        }
+
+        // Format tarikh dari YYYY-MM-DD ke Hari/Bulan/Tahun (DD/MM/YYYY)
+        function formatTarikhMY(tarikhStr) {
+            if (!tarikhStr) return '-';
+            if (tarikhStr.includes('/')) return tarikhStr;
+            const parts = tarikhStr.split('-');
+            if (parts.length !== 3) return tarikhStr;
+            const [y, m, d] = parts;
+            return `${d}/${m}/${y}`;
+        }
+
+        // Tukar tarikh DD/MM/YYYY atau YYYY-MM-DD ke objek Date selamat
+        function parseTarikhSelamat(tarikhStr) {
+            if (!tarikhStr) return null;
+            if (tarikhStr.includes('/')) {
+                const parts = tarikhStr.split('/');
+                if (parts.length === 3) {
+                    const [d, m, y] = parts;
+                    const dt = new Date(Number(y), Number(m) - 1, Number(d));
+                    return isNaN(dt.getTime()) ? null : dt;
+                }
+            } else if (tarikhStr.includes('-')) {
+                const parts = tarikhStr.split('-');
+                if (parts.length === 3) {
+                    const [y, m, d] = parts;
+                    const dt = new Date(Number(y), Number(m) - 1, Number(d));
+                    return isNaN(dt.getTime()) ? null : dt;
+                }
+            }
+            const dt = new Date(tarikhStr);
+            return isNaN(dt.getTime()) ? null : dt;
+        }
+
+        // Dapatkan nama hari dalam Bahasa Melayu
+        function dapatkanNamaHari(tarikhStr) {
+            const dt = parseTarikhSelamat(tarikhStr);
+            if (!dt) return '-';
+            const hariList = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+            return hariList[dt.getDay()];
+        }
+
+        function kemasKiniHari() {
+            const tarikhVal = document.getElementById('tarikhTasmik').value;
+            document.getElementById('paparHari').textContent = tarikhVal ? dapatkanNamaHari(tarikhVal) : '-';
+            const paparTarikh = document.getElementById('paparTarikhMY');
+            if (paparTarikh) {
+                paparTarikh.textContent = tarikhVal ? formatTarikhMY(tarikhVal) : '-';
+            }
+        }
+
+        function pratontonGred() {
+            const t = document.getElementById('bilTeguran').value;
+            const info = kiraGred(t);
+            const box = document.getElementById('pratontonGredBox');
+            box.textContent = `${info.gred} (${info.status})`;
+            box.className = `w-full min-h-[44px] rounded-xl border px-3 py-2 text-xs sm:text-sm font-bold flex items-center ${info.badgeClass}`;
+        }
+
+        // Kira gred, status dan kelas warna berdasarkan bilangan teguran
+        function kiraGred(teguran) {
+            const t = Number(teguran) || 0;
+            if (t <= 1) {
+                return {
+                    gred: 'Mumtaz',
+                    status: 'Lulus',
+                    badgeClass: 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                };
+            } else if (t <= 3) {
+                return {
+                    gred: 'Jayyid Jiddan',
+                    status: 'Lulus',
+                    badgeClass: 'border-sky-200 bg-sky-50 text-sky-700'
+                };
+            } else if (t <= 5) {
+                return {
+                    gred: 'Jayyid',
+                    status: 'Lulus',
+                    badgeClass: 'border-amber-200 bg-amber-50 text-amber-700'
+                };
+            } else {
+                return {
+                    gred: "Maqbul / I'adah",
+                    status: "I'adah",
+                    badgeClass: 'border-rose-200 bg-rose-50 text-rose-700'
+                };
+            }
+        }
+
+        // Kira kunci minggu (Isnin - Ahad)
+        function dapatkanKunciMinggu(tarikhStr) {
+            const dt = parseTarikhSelamat(tarikhStr);
+            if (!dt) return { key: '0000-00', label: 'Tarikh Tidak Sah' };
+            const day = dt.getDay();
+            const diffToMonday = day === 0 ? -6 : 1 - day;
+            const monday = new Date(dt);
+            monday.setDate(dt.getDate() + diffToMonday);
+
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+
+            const pad = (n) => String(n).padStart(2, '0');
+            const key = `${monday.getFullYear()}-${pad(monday.getMonth() + 1)}-${pad(monday.getDate())}`;
+            const labelMula = `${pad(monday.getDate())}/${pad(monday.getMonth() + 1)}/${monday.getFullYear()}`;
+            const labelTamat = `${pad(sunday.getDate())}/${pad(sunday.getMonth() + 1)}/${sunday.getFullYear()}`;
+            return { key, label: `Minggu: ${labelMula} - ${labelTamat}` };
+        }
+
+        // Simpan & Muat Data dari localStorage mengikut guru
+        function simpanKeStorage() {
+            try {
+                localStorage.setItem(STORAGE_REKOD_KEY + guruAktif, JSON.stringify(rekodList));
+                localStorage.setItem(STORAGE_PELAJAR_KEY + guruAktif, JSON.stringify(senaraiPelajar));
+            } catch (e) {
+                console.error('Gagal simpan ke storage:', e);
+            }
+        }
+
+        function muatDataGuru() {
+            if (!guruAktif) return;
+            try {
+                const rawRekod = localStorage.getItem(STORAGE_REKOD_KEY + guruAktif);
+                const rawPelajar = localStorage.getItem(STORAGE_PELAJAR_KEY + guruAktif);
+                rekodList = rawRekod ? JSON.parse(rawRekod) : [];
+                senaraiPelajar = rawPelajar ? JSON.parse(rawPelajar) : [];
+            } catch (e) {
+                rekodList = [];
+                senaraiPelajar = [];
+            }
+            kemasKiniDropdownPelajar();
+            renderRekod();
+            bukaProfilPelajar(profilPelajarAktif && senaraiPelajar.includes(profilPelajarAktif) ? profilPelajarAktif : '', false);
+            muatDataDariCloud();
+        }
+
+        // READ dari Google Sheets
+        async function muatDataDariCloud() {
+            if (!APPS_SCRIPT_URL) return;
+            setStatusCloud('Menyegerak...', 'amber');
+            try {
+                const data = await panggilAppsScript({ action: 'read', guru: guruAktif });
+                if (data && data.status === 'success') {
+                    if (Array.isArray(data.guruList) && data.guruList.length > 0) {
+                        let adaBaru = false;
+                        data.guruList.forEach(g => {
+                            if (g && !senaraiGuru.includes(g)) {
+                                senaraiGuru.push(g);
+                                adaBaru = true;
+                            }
+                        });
+                        if (adaBaru) {
+                            simpanSenaraiGuru();
+                            kemasKiniDropdownGuru();
+                        }
+                    }
+
+                    if (guruAktif && Array.isArray(data.rekod)) {
+                        rekodList = data.rekod.sort((a, b) => Number(b.id) - Number(a.id));
+                        // Auto-masukkan nama pelajar yang wujud di Sheets
+                        rekodList.forEach(r => {
+                            if (r.nama && !senaraiPelajar.includes(r.nama)) {
+                                senaraiPelajar.push(r.nama);
+                            }
+                        });
+                        simpanKeStorage();
+                        kemasKiniDropdownPelajar();
+                        renderRekod();
+                        if (profilPelajarAktif) bukaProfilPelajar(profilPelajarAktif, false);
+                    }
+                    setStatusCloud('Tersegerak', 'emerald');
+                } else {
+                    setStatusCloud('Lokal Sahaja', 'amber');
+                }
+            } catch (err) {
+                console.warn('Sambungan Google Sheets tidak tersedia, menggunakan mod lokal:', err.message);
+                setStatusCloud('Mod Luar Talian', 'rose');
+            }
+        }
+        // Hantar Borang Tasmik (Create & Update)
+        document.getElementById('formTasmik').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const tarikh = document.getElementById('tarikhTasmik').value;
+            const mingguInput = document.getElementById('mingguTasmik') ? document.getElementById('mingguTasmik').value.trim() : '';
+            const nama = document.getElementById('namaPelajar').value;
+            const aliran = document.getElementById('aliranAktif').value;
+            const jenisBacaan = document.getElementById('jenisBacaan').value;
+            const teguran = Number(document.getElementById('bilTeguran').value) || 0;
+            const catatan = document.getElementById('catatanGuru').value.trim() || '-';
+            const editId = document.getElementById('editRekodId').value;
+
+            if (!nama) {
+                paparNotif('Sila pilih nama pelajar terlebih dahulu.', 'error');
+                return;
+            }
+
+            let butiran = '';
+            let tambahan = '';
+
+            if (jenisBacaan === 'Tilawah') {
+                const surah = document.getElementById('surahTilawah').value.trim() || '-';
+                const msM = document.getElementById('msMulaTilawah').value || '-';
+                const msA = document.getElementById('msAkhirTilawah').value || '-';
+                const ayat = document.getElementById('ayatTilawah').value.trim() || '-';
+                butiran = `${surah} (MS ${msM}-${msA})`;
+                tambahan = `Ayat: ${ayat}`;
+            } else if (aliran === 'AT') {
+                const juz = document.getElementById('juzukAT').value || '-';
+                const msM = document.getElementById('msMulaAT').value || '-';
+                const msA = document.getElementById('msAkhirAT').value || '-';
+                const sabqi = document.getElementById('sabqiAT').value.trim() || '-';
+                const manzil = document.getElementById('manzilAT').value.trim() || '-';
+                butiran = `Juzuk ${juz} (MS ${msM}-${msA})`;
+                tambahan = `Sabqi: ${sabqi} | Manzil: ${manzil}`;
+            } else {
+                const surah = document.getElementById('surahAS').value.trim() || '-';
+                const aM = document.getElementById('ayatMulaAS').value || '-';
+                const aA = document.getElementById('ayatAkhirAS').value || '-';
+                butiran = `${surah}`;
+                tambahan = `Ayat ${aM}-${aA}`;
+            }
+
+            const infoGred = kiraGred(teguran);
+            const isEdit = Boolean(editId);
+            const rekodObj = {
+                id: isEdit ? Number(editId) : Date.now(),
+                guru: guruAktif,
+                tarikh,
+                minggu: mingguInput,
+                nama,
+                aliran,
+                jenisBacaan,
+                butiran,
+                tambahan,
+                teguran,
+                gred: infoGred.gred,
+                status: infoGred.status,
+                catatan
+            };
+
+            if (isEdit) {
+                const idx = rekodList.findIndex(r => Number(r.id) === Number(editId));
+                if (idx !== -1) rekodList[idx] = rekodObj;
+                batalEdit();
+            } else {
+                rekodList.unshift(rekodObj);
+            }
+
+            simpanKeStorage();
+            renderRekod();
+            if (profilPelajarAktif === nama) {
+                bukaProfilPelajar(nama, false);
+            }
+
+            // Reset medan ringkas
+            document.getElementById('bilTeguran').value = '0';
+            document.getElementById('catatanGuru').value = '';
+            pratontonGred();
+            tukarTabDashboard('harian');
+
+            // Hantar ke Google Sheets (Create / Update)
+            setStatusCloud('Menyimpan...', 'amber');
+            try {
+                const res = await panggilAppsScript({
+                    action: isEdit ? 'update' : 'create',
+                    data: rekodObj
+                });
+                if (res && res.status === 'success') {
+                    setStatusCloud('Tersegerak', 'emerald');
+                    paparNotif(isEdit ? 'Rekod berjaya dikemas kini di Google Sheets.' : 'Rekod berjaya disimpan ke Google Sheets.', 'success');
+                } else {
+                    setStatusCloud('Ralat Sheets', 'rose');
+                    paparNotif('Disimpan secara lokal sahaja (ralat di Sheets).', 'error');
+                }
+            } catch (err) {
+                setStatusCloud('Mod Luar Talian', 'rose');
+                paparNotif('Disimpan di peranti sahaja (luar talian).', 'error');
+            }
+        });
+
+        // Tukar Tab Menu Dashboard (Rekod Harian / Rekod Tasmik / Profil Pelajar)
+        function tukarTabDashboard(tab) {
+            const pHarian = document.getElementById('panelRekodHarian');
+            const pTasmik = document.getElementById('panelRekodTasmik');
+            const pProfil = document.getElementById('boardProfilPelajar');
+
+            const bHarian = document.getElementById('menuBtnHarian');
+            const bTasmik = document.getElementById('menuBtnTasmik');
+            const bProfil = document.getElementById('menuBtnProfil');
+
+            if (!pHarian || !pTasmik || !pProfil) return;
+
+            pHarian.classList.add('hidden');
+            pTasmik.classList.add('hidden');
+            pProfil.classList.add('hidden');
+
+            const aktifClass = 'shrink-0 w-auto lg:w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs sm:text-sm text-left flex items-center gap-2.5 transition shadow-sm';
+            const tidakAktifClass = 'shrink-0 w-auto lg:w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm text-left flex items-center gap-2.5 transition';
+
+            if (bHarian) bHarian.className = tidakAktifClass;
+            if (bTasmik) bTasmik.className = tidakAktifClass;
+            if (bProfil) bProfil.className = tidakAktifClass;
+
+            if (tab === 'tasmik') {
+                pTasmik.classList.remove('hidden');
+                if (bTasmik) bTasmik.className = aktifClass;
+            } else if (tab === 'profil') {
+                pProfil.classList.remove('hidden');
+                if (bProfil) bProfil.className = aktifClass;
+            } else {
+                pHarian.classList.remove('hidden');
+                if (bHarian) bHarian.className = aktifClass;
+            }
+        }
+
+        // Mod Edit (UPDATE)
+        function mulaEditRekod(id) {
+            const item = rekodList.find(r => Number(r.id) === Number(id));
+            if (!item) return;
+
+            tukarTabDashboard('tasmik');
+            document.getElementById('editRekodId').value = item.id;
+            document.getElementById('tarikhTasmik').value = item.tarikh;
+            if (document.getElementById('mingguTasmik')) {
+                document.getElementById('mingguTasmik').value = item.minggu || '';
+            }
+            kemasKiniHari();
+            setAliran(item.aliran);
+            document.getElementById('namaPelajar').value = item.nama;
+            document.getElementById('jenisBacaan').value = item.jenisBacaan;
+            kemasKiniMedanBacaan();
+            document.getElementById('bilTeguran').value = item.teguran;
+            document.getElementById('catatanGuru').value = item.catatan === '-' ? '' : item.catatan;
+            pratontonGred();
+
+            document.getElementById('btnSubmitTasmik').textContent = 'Kemas Kini Rekod';
+            document.getElementById('btnSubmitTasmik').className = 'w-full min-h-[48px] rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-md transition active:scale-[0.99]';
+            document.getElementById('btnBatalEdit').classList.remove('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function batalEdit() {
+            document.getElementById('editRekodId').value = '';
+            document.getElementById('btnSubmitTasmik').textContent = 'Simpan Rekod & Jana Laporan';
+            document.getElementById('btnSubmitTasmik').className = 'w-full min-h-[48px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition active:scale-[0.99]';
+            document.getElementById('btnBatalEdit').classList.add('hidden');
+        }
+
+        // DELETE Rekod
+        async function padamRekod(id) {
+            rekodList = rekodList.filter(r => Number(r.id) !== Number(id));
+            simpanKeStorage();
+            renderRekod();
+            if (profilPelajarAktif) {
+                bukaProfilPelajar(profilPelajarAktif, false);
+            }
+
+            setStatusCloud('Memadam...', 'amber');
+            try {
+                const res = await panggilAppsScript({ action: 'delete', id: id, guru: guruAktif });
+                if (res && res.status === 'success') {
+                    setStatusCloud('Tersegerak', 'emerald');
+                    paparNotif('Rekod berjaya dipadam dari Google Sheets.', 'success');
+                } else {
+                    setStatusCloud('Ralat Sheets', 'rose');
+                    paparNotif('Dipadam secara lokal sahaja (ralat di Sheets).', 'error');
+                }
+            } catch (err) {
+                setStatusCloud('Mod Luar Talian', 'rose');
+                paparNotif('Rekod dipadam di peranti sahaja (luar talian).', 'error');
+            }
+        }
+
+        // Tukar Aliran & Pilihan Bacaan
+        function setAliran(aliran) {
+            const aliranInput = document.getElementById('aliranAktif');
+            if (aliranInput) aliranInput.value = aliran || 'AT';
+            const btnAT = document.getElementById('btnAT');
+            const btnAS = document.getElementById('btnAS');
+
+            if (btnAT && btnAS) {
+                if (aliran === 'AT') {
+                    btnAT.className = 'min-h-[46px] rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white font-bold text-xs sm:text-sm transition shadow-sm';
+                    btnAS.className = 'min-h-[46px] rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-50 transition';
+                } else {
+                    btnAS.className = 'min-h-[46px] rounded-xl border-2 border-amber-500 bg-amber-500 text-white font-bold text-xs sm:text-sm transition shadow-sm';
+                    btnAT.className = 'min-h-[46px] rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-50 transition';
+                }
+            }
+            kemasKiniMedanBacaan();
+        }
+
+        // Tetapkan aliran & pilihan bacaan secara automatik mengikut profil pelajar yang dipilih
+        function autoSetAliranPelajar() {
+            const selectPelajar = document.getElementById('namaPelajar');
+            const infoEl = document.getElementById('infoAliranTasmik');
+            if (!selectPelajar) return;
+            const nama = selectPelajar.value;
+            if (!nama) {
+                if (infoEl) infoEl.textContent = 'Aliran pelajar akan ditetapkan secara automatik mengikut profil.';
+                return;
+            }
+            let aliran = 'AT';
+            try {
+                const keyAliran = 'halaqah_aliran_pelajar_v1_' + guruAktif;
+                const petaAliran = JSON.parse(localStorage.getItem(keyAliran) || '{}');
+                if (petaAliran[nama]) aliran = petaAliran[nama];
+            } catch (e) {}
+
+            setAliran(aliran);
+            if (infoEl) {
+                const labelAliran = aliran === 'AS' ? 'Akademik Syariah (AS)' : 'Akademik Tahfiz (AT)';
+                infoEl.textContent = `Aliran profil: ${labelAliran}`;
+            }
+        }
+
+        function kemasKiniMedanBacaan() {
+            const jenis = document.getElementById('jenisBacaan').value;
+            const aliran = document.getElementById('aliranAktif').value;
+            const medanAT = document.getElementById('medanAT');
+            const medanAS = document.getElementById('medanAS');
+            const medanTilawah = document.getElementById('medanTilawah');
+
+            medanAT.classList.add('hidden');
+            medanAS.classList.add('hidden');
+            medanTilawah.classList.add('hidden');
+
+            if (jenis === 'Tilawah') {
+                medanTilawah.classList.remove('hidden');
+            } else {
+                if (aliran === 'AT') medanAT.classList.remove('hidden');
+                else medanAS.classList.remove('hidden');
+            }
+        }
+
+        // Papar Jadual Rekod Harian (10 terkini sahaja)
+        function renderRekod() {
+            const tbody = document.getElementById('senaraiRekod');
+            const emptyState = document.getElementById('emptyState');
+            if (!tbody) return;
+
+            let jumlahLulus = 0;
+            let jumlahIadah = 0;
+            rekodList.forEach(item => {
+                const info = kiraGred(item.teguran);
+                if (info.status === 'Lulus') jumlahLulus++;
+                else jumlahIadah++;
+            });
+
+            document.getElementById('statTotal').textContent = rekodList.length;
+            document.getElementById('statLulus').textContent = jumlahLulus;
+            document.getElementById('statIadah').textContent = jumlahIadah;
+
+            tbody.innerHTML = '';
+
+            if (rekodList.length === 0) {
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
+            }
+            if (emptyState) emptyState.classList.add('hidden');
+
+            const papar = rekodList.slice(0, 10);
+            papar.forEach(item => {
+                const info = kiraGred(item.teguran);
+                const badgeAliran = item.aliran === 'AT'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-amber-100 text-amber-800';
+                const badgeBacaan = item.jenisBacaan === 'Tilawah'
+                    ? 'bg-sky-100 text-sky-800'
+                    : 'bg-slate-100 text-slate-700';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 align-top">
+                        <button type="button" onclick="bukaProfilPelajar('${escapeHtml(item.nama).replace(/'/g, "\\'")}', true)" class="font-bold text-sky-700 hover:underline text-left">
+                            ${escapeHtml(item.nama)}
+                        </button>
+                        <div class="text-xs text-slate-500 mt-0.5">${formatTarikhMY(item.tarikh)} • ${dapatkanNamaHari(item.tarikh)}</div>
+                        <div class="flex flex-wrap gap-1 mt-1">
+                            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeAliran}">${escapeHtml(item.aliran)}</span>
+                            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeBacaan}">${escapeHtml(item.jenisBacaan)}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 align-top">
+                        <div class="font-semibold text-slate-800">${escapeHtml(item.butiran)}</div>
+                        <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.tambahan)}</div>
+                        ${item.catatan && item.catatan !== '-' ? `<div class="text-xs text-slate-600 italic mt-1">"${escapeHtml(item.catatan)}"</div>` : ''}
+                    </td>
+                    <td class="px-4 py-3 align-top text-center">
+                        <span class="inline-block px-2.5 py-1 rounded-full border text-xs font-bold ${info.badgeClass}">
+                            ${escapeHtml(info.gred)}
+                        </span>
+                        <div class="text-[11px] font-semibold text-slate-500 mt-1">${item.teguran} teguran (${info.status})</div>
+                    </td>
+                    <td class="px-4 py-3 align-top text-center">
+                        <div class="inline-flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="mulaEditRekod(${item.id})" class="min-h-[34px] px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition">
+                                Edit
+                            </button>
+                            <button type="button" onclick="padamRekod(${item.id})" class="min-h-[34px] px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">
+                                Padam
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Board Profil Pelajar (Data Mengikut Minggu & Tapisan)
+        function bukaProfilPelajar(nama, shouldScroll = true) {
+            profilPelajarAktif = nama || '';
+            const namaTitle = document.getElementById('profilNamaPelajar');
+            const infoSub = document.getElementById('profilInfoPelajar');
+            const selectProfil = document.getElementById('pilihProfilPelajar');
+            const inputMinggu = document.getElementById('profilCariMinggu');
+            const datalistMinggu = document.getElementById('senaraiMingguDatalist');
+            const container = document.getElementById('profilSenaraiMinggu');
+            const kadMaklumat = document.getElementById('profilKadMaklumat');
+            if (!namaTitle || !container) return;
+
+            if (!profilPelajarAktif) {
+                namaTitle.textContent = 'Board Profil Pelajar';
+                if (infoSub) infoSub.textContent = `Halaqah Guru: ${guruAktif || '-'} • Tiada pelajar dipilih`;
+                if (datalistMinggu) datalistMinggu.innerHTML = '';
+                if (inputMinggu) inputMinggu.value = '';
+                if (kadMaklumat) kadMaklumat.classList.add('hidden');
+                document.getElementById('profilStatTotal').textContent = '0';
+                document.getElementById('profilStatLulus').textContent = '0';
+                document.getElementById('profilStatIadah').textContent = '0';
+                container.innerHTML = `<div class="text-center py-6 text-slate-400 text-sm border border-dashed border-slate-200 rounded-xl">Sila pilih nama pelajar di atas atau klik nama pelajar dalam jadual untuk melihat rekod mengikut minggu.</div>`;
+                return;
+            }
+
+            if (selectProfil && selectProfil.value !== profilPelajarAktif) {
+                selectProfil.value = profilPelajarAktif;
+            }
+            namaTitle.textContent = profilPelajarAktif;
+            if (infoSub) infoSub.textContent = `Halaqah Guru: ${guruAktif || '-'} • Rekod Mengikut Minggu`;
+            if (kadMaklumat) {
+                kadMaklumat.classList.remove('hidden');
+                let kelasPelajar = '-';
+                let aliranPelajar = '-';
+                try {
+                    const keyAliran = 'halaqah_aliran_pelajar_v1_' + guruAktif;
+                    const keyKelas = 'halaqah_kelas_pelajar_v1_' + guruAktif;
+                    const petaAliran = JSON.parse(localStorage.getItem(keyAliran) || '{}');
+                    const petaKelas = JSON.parse(localStorage.getItem(keyKelas) || '{}');
+                    if (petaAliran[profilPelajarAktif]) aliranPelajar = petaAliran[profilPelajarAktif];
+                    if (petaKelas[profilPelajarAktif]) kelasPelajar = petaKelas[profilPelajarAktif];
+                } catch (e) {}
+                document.getElementById('profilPaparNama').textContent = profilPelajarAktif;
+                document.getElementById('profilPaparKelas').textContent = `Kelas: ${kelasPelajar}`;
+                document.getElementById('profilPaparAliran').textContent = `Aliran: ${aliranPelajar}`;
+            }
+
+            const rekodPelajar = rekodList.filter(r => r.nama === profilPelajarAktif);
+            const pilihanMinggu = {};
+            rekodPelajar.forEach(item => {
+                const m = dapatkanKunciMinggu(item.tarikh);
+                const julat = m.label.replace('Minggu: ', '');
+                if (!pilihanMinggu[m.key]) {
+                    pilihanMinggu[m.key] = { julat: julat, namaManual: '' };
+                }
+                if (item.minggu && item.minggu.trim() !== '') {
+                    pilihanMinggu[m.key].namaManual = item.minggu.trim();
+                }
+            });
+
+            if (datalistMinggu) {
+                const keysMingguAsc = Object.keys(pilihanMinggu).sort((a, b) => a.localeCompare(b));
+                datalistMinggu.innerHTML = keysMingguAsc.map((k, idx) => {
+                    const info = pilihanMinggu[k];
+                    const namaMinggu = info.namaManual || `Minggu ${idx + 1}`;
+                    const labelPenuh = `${namaMinggu} (${info.julat})`;
+                    return `<option value="${escapeHtml(labelPenuh)}"></option>`;
+                }).join('');
+            }
+
+            renderTapisanProfil();
+            if (shouldScroll) {
+                tukarTabDashboard('profil');
+                const board = document.getElementById('boardProfilPelajar');
+                if (board) board.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function renderTapisanProfil() {
+            const container = document.getElementById('profilSenaraiMinggu');
+            const inputMinggu = document.getElementById('profilCariMinggu');
+            const inputTarikh = document.getElementById('profilCariTarikh');
+            const paparTarikh = document.getElementById('paparProfilTarikhMY');
+            if (!container) return;
+
+            const tarikhVal = inputTarikh ? inputTarikh.value : '';
+            if (paparTarikh) {
+                paparTarikh.textContent = tarikhVal ? formatTarikhMY(tarikhVal) : 'Semua Tarikh (DD/MM/YYYY)';
+            }
+
+            if (!profilPelajarAktif) return;
+
+            const mingguVal = inputMinggu ? inputMinggu.value.trim().toLowerCase() : '';
+            let semuaRekodPelajar = rekodList.filter(r => r.nama === profilPelajarAktif);
+            // Bina peta nombor minggu (Minggu 1, Minggu 2, ...) atau guna nama minggu yang ditulis guru
+            const mingguUnikAsc = Array.from(new Set(semuaRekodPelajar.map(r => dapatkanKunciMinggu(r.tarikh).key))).sort((a, b) => a.localeCompare(b));
+            const petaLabelMinggu = {};
+            mingguUnikAsc.forEach((k, idx) => {
+                const rekodMingguIni = semuaRekodPelajar.find(r => dapatkanKunciMinggu(r.tarikh).key === k && r.minggu && r.minggu.trim() !== '');
+                petaLabelMinggu[k] = rekodMingguIni ? rekodMingguIni.minggu.trim() : `Minggu ${idx + 1}`;
+            });
+
+            let filtered = semuaRekodPelajar;
+
+            if (tarikhVal) {
+                filtered = filtered.filter(r => r.tarikh === tarikhVal);
+            } else if (mingguVal && mingguVal !== 'semua') {
+                filtered = filtered.filter(r => {
+                    const m = dapatkanKunciMinggu(r.tarikh);
+                    const noMinggu = (petaLabelMinggu[m.key] || '').toLowerCase();
+                    const labelPenuh = `${noMinggu} (${m.label.replace('Minggu: ', '')})`.toLowerCase();
+                    return noMinggu.includes(mingguVal) || m.label.toLowerCase().includes(mingguVal) || labelPenuh.includes(mingguVal);
+                });
+            }
+
+            let lulus = 0;
+            let iadah = 0;
+            filtered.forEach(item => {
+                const info = kiraGred(item.teguran);
+                if (info.status === 'Lulus') lulus++;
+                else iadah++;
+            });
+
+            document.getElementById('profilStatTotal').textContent = filtered.length;
+            document.getElementById('profilStatLulus').textContent = lulus;
+            document.getElementById('profilStatIadah').textContent = iadah;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-slate-400 text-sm border border-dashed border-slate-200 rounded-xl">Tiada rekod ditemui bagi tapisan yang dipilih.</div>`;
+                return;
+            }
+
+            const grouped = {};
+            filtered.forEach(item => {
+                const m = dapatkanKunciMinggu(item.tarikh);
+                const tajukMinggu = `${petaLabelMinggu[m.key] || 'Minggu'} (${m.label.replace('Minggu: ', '')})`;
+                if (!grouped[m.key]) grouped[m.key] = { label: tajukMinggu, items: [] };
+                grouped[m.key].items.push(item);
+            });
+
+            const sortedKeys = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+            container.innerHTML = sortedKeys.map(k => {
+                const g = grouped[k];
+                const rowsHtml = g.items.map(item => {
+                    const info = kiraGred(item.teguran);
+                    return `
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 bg-white border border-slate-100 rounded-xl">
+                            <div>
+                                <div class="text-xs font-bold text-slate-800">${formatTarikhMY(item.tarikh)} (${dapatkanNamaHari(item.tarikh)}) • ${escapeHtml(item.jenisBacaan)}</div>
+                                <div class="text-xs text-slate-600 mt-0.5">${escapeHtml(item.butiran)} — ${escapeHtml(item.tambahan)}</div>
+                                ${item.catatan && item.catatan !== '-' ? `<div class="text-[11px] text-slate-500 italic mt-0.5">"${escapeHtml(item.catatan)}"</div>` : ''}
+                            </div>
+                            <span class="self-start sm:self-center shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-bold ${info.badgeClass}">
+                                ${escapeHtml(info.gred)} (${item.teguran})
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                        <div class="text-xs font-extrabold text-sky-800 uppercase">${escapeHtml(g.label)}</div>
+                        <div class="space-y-2">${rowsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function resetTapisanProfil() {
+            const inputMinggu = document.getElementById('profilCariMinggu');
+            const inputTarikh = document.getElementById('profilCariTarikh');
+            if (inputMinggu) inputMinggu.value = '';
+            if (inputTarikh) inputTarikh.value = '';
+            renderTapisanProfil();
+        }
+
+        // Fungsi keselamatan HTML untuk elak ralat paparan
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Pengurusan Senarai Guru (Daftar, Pilih, Masuk & Keluar)
+        function simpanSenaraiGuru() {
+            try {
+                localStorage.setItem(STORAGE_GURU_LIST_KEY, JSON.stringify(senaraiGuru));
+            } catch (e) {
+                console.error('Gagal simpan senarai guru:', e);
+            }
+        }
+
+        function muatSenaraiGuru() {
+            try {
+                const raw = localStorage.getItem(STORAGE_GURU_LIST_KEY);
+                senaraiGuru = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                senaraiGuru = [];
+            }
+            kemasKiniDropdownGuru();
+        }
+
+        function kemasKiniDropdownGuru() {
+            const inputMasuk = document.getElementById('pilihGuruMasuk');
+            const datalistMasuk = document.getElementById('senaraiGuruDatalist');
+            const selectHeader = document.getElementById('pilihGuru');
+
+            if (datalistMasuk) {
+                datalistMasuk.innerHTML = senaraiGuru
+                    .map(g => `<option value="${escapeHtml(g)}"></option>`)
+                    .join('');
+            }
+            if (inputMasuk && guruAktif && !inputMasuk.value) {
+                inputMasuk.value = guruAktif;
+            }
+
+            if (selectHeader) {
+                selectHeader.innerHTML = '<option value="">-- Pilih Guru --</option>' +
+                    senaraiGuru
+                        .map(g => `<option value="${escapeHtml(g)}" ${g === guruAktif ? 'selected' : ''}>${escapeHtml(g)}</option>`)
+                        .join('');
+                if (guruAktif) selectHeader.value = guruAktif;
+            }
+        }
+
+        function masukDashboardGuru() {
+            const inputMasuk = document.getElementById('pilihGuruMasuk');
+            const dipilih = inputMasuk ? inputMasuk.value.trim() : '';
+            if (!dipilih) {
+                paparNotif('Sila taip atau pilih nama guru terlebih dahulu.', 'error');
+                return;
+            }
+            if (!senaraiGuru.includes(dipilih)) {
+                senaraiGuru.push(dipilih);
+                simpanSenaraiGuru();
+            }
+            guruAktif = dipilih;
+            const labelGuru = document.getElementById('labelGuruAktif');
+            const modalGuruLabel = document.getElementById('modalGuruLabel');
+            if (labelGuru) labelGuru.textContent = guruAktif;
+            if (modalGuruLabel) modalGuruLabel.textContent = guruAktif;
+
+            document.getElementById('skrinMasukGuru').classList.add('hidden');
+            document.getElementById('dashboardUtama').classList.remove('hidden');
+            tukarTabDashboard('harian');
+            kemasKiniDropdownGuru();
+            muatDataGuru();
+        }
+
+        function keluarKeSkrinMasuk() {
+            guruAktif = '';
+            profilPelajarAktif = '';
+            document.getElementById('dashboardUtama').classList.add('hidden');
+            document.getElementById('skrinMasukGuru').classList.remove('hidden');
+            kemasKiniDropdownGuru();
+        }
+
+        function tukarGuru() {
+            const selectHeader = document.getElementById('pilihGuru');
+            const dipilih = selectHeader ? selectHeader.value : '';
+            if (!dipilih) {
+                keluarKeSkrinMasuk();
+                return;
+            }
+            guruAktif = dipilih;
+            profilPelajarAktif = '';
+            const labelGuru = document.getElementById('labelGuruAktif');
+            const modalGuruLabel = document.getElementById('modalGuruLabel');
+            if (labelGuru) labelGuru.textContent = guruAktif;
+            if (modalGuruLabel) modalGuruLabel.textContent = guruAktif;
+            muatDataGuru();
+        }
+
+        function bukaModalGuru() {
+            document.getElementById('inputGuruBaru').value = '';
+            document.getElementById('modalGuru').classList.remove('hidden');
+        }
+
+        function tutupModalGuru() {
+            document.getElementById('modalGuru').classList.add('hidden');
+        }
+
+        function simpanGuruBaru(event) {
+            event.preventDefault();
+            const nama = document.getElementById('inputGuruBaru').value.trim();
+            if (!nama) return;
+            if (!senaraiGuru.includes(nama)) {
+                senaraiGuru.push(nama);
+                simpanSenaraiGuru();
+            }
+            guruAktif = nama;
+            kemasKiniDropdownGuru();
+            tutupModalGuru();
+
+            const labelGuru = document.getElementById('labelGuruAktif');
+            const modalGuruLabel = document.getElementById('modalGuruLabel');
+            if (labelGuru) labelGuru.textContent = guruAktif;
+            if (modalGuruLabel) modalGuruLabel.textContent = guruAktif;
+
+            document.getElementById('skrinMasukGuru').classList.add('hidden');
+            document.getElementById('dashboardUtama').classList.remove('hidden');
+            tukarTabDashboard('harian');
+            muatDataGuru();
+            paparNotif(`Selamat datang, ${nama}! Halaqah anda sedia digunakan.`, 'success');
+        }
+
+        // Pengurusan Senarai Pelajar
+        function kemasKiniDropdownPelajar() {
+            const selectPelajar = document.getElementById('namaPelajar');
+            const selectProfil = document.getElementById('pilihProfilPelajar');
+            let petaAliran = {};
+            try {
+                const keyAliran = 'halaqah_aliran_pelajar_v1_' + guruAktif;
+                petaAliran = JSON.parse(localStorage.getItem(keyAliran) || '{}');
+            } catch (e) {}
+
+            const optionsProfilHtml = '<option value="">-- Pilih Pelajar --</option>' +
+                senaraiPelajar.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+            const optionsTasmikHtml = '<option value="">-- Pilih Pelajar --</option>' +
+                senaraiPelajar.map(p => {
+                    const al = petaAliran[p] ? ` (${petaAliran[p]})` : '';
+                    return `<option value="${escapeHtml(p)}">${escapeHtml(p)}${escapeHtml(al)}</option>`;
+                }).join('');
+
+            if (selectPelajar) {
+                const val = selectPelajar.value;
+                selectPelajar.innerHTML = optionsTasmikHtml;
+                if (senaraiPelajar.includes(val)) selectPelajar.value = val;
+            }
+            if (selectProfil) {
+                const val = selectProfil.value;
+                selectProfil.innerHTML = optionsProfilHtml;
+                if (senaraiPelajar.includes(val)) selectProfil.value = val;
+            }
+        }
+
+        function bukaModalPelajar() {
+            document.getElementById('inputPelajarBaru').value = '';
+            const kelasInput = document.getElementById('inputKelasPelajarBaru');
+            if (kelasInput) kelasInput.value = '';
+            const aliranSelect = document.getElementById('inputAliranPelajarBaru');
+            if (aliranSelect) aliranSelect.value = 'AT';
+            const modalGuruLabel = document.getElementById('modalGuruLabel');
+            if (modalGuruLabel) modalGuruLabel.textContent = guruAktif || '-';
+            document.getElementById('modalPelajar').classList.remove('hidden');
+        }
+
+        function tutupModalPelajar() {
+            document.getElementById('modalPelajar').classList.add('hidden');
+        }
+
+        function simpanPelajarBaru(event) {
+            event.preventDefault();
+            const nama = document.getElementById('inputPelajarBaru').value.trim();
+            const kelasInput = document.getElementById('inputKelasPelajarBaru');
+            const kelas = kelasInput ? kelasInput.value.trim() : '-';
+            const aliranSelect = document.getElementById('inputAliranPelajarBaru');
+            const aliran = aliranSelect ? aliranSelect.value : 'AT';
+            if (!nama) return;
+            if (!senaraiPelajar.includes(nama)) {
+                senaraiPelajar.push(nama);
+                simpanKeStorage();
+            }
+            try {
+                const keyAliran = 'halaqah_aliran_pelajar_v1_' + guruAktif;
+                const petaAliran = JSON.parse(localStorage.getItem(keyAliran) || '{}');
+                petaAliran[nama] = aliran;
+                localStorage.setItem(keyAliran, JSON.stringify(petaAliran));
+
+                const keyKelas = 'halaqah_kelas_pelajar_v1_' + guruAktif;
+                const petaKelas = JSON.parse(localStorage.getItem(keyKelas) || '{}');
+                petaKelas[nama] = kelas || '-';
+                localStorage.setItem(keyKelas, JSON.stringify(petaKelas));
+            } catch (e) {
+                console.error('Gagal simpan maklumat pelajar:', e);
+            }
+            kemasKiniDropdownPelajar();
+            document.getElementById('namaPelajar').value = nama;
+            autoSetAliranPelajar();
+            bukaProfilPelajar(nama, false);
+            tutupModalPelajar();
+            paparNotif(`Pelajar "${nama}" (${kelas} - ${aliran}) berjaya ditambah.`, 'success');
+        }
+
+        // Inisialisasi apabila halaman dibuka
+        window.onload = function () {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('tarikhTasmik').value = today;
+            kemasKiniHari();
+            pratontonGred();
+            setAliran('AT');
+            muatSenaraiGuru();
+            if (guruAktif) {
+                muatDataGuru();
+            } else {
+                muatDataDariCloud();
+            }
+        };
+    </script>
+</body>
+</html>
